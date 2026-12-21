@@ -1,0 +1,65 @@
+{
+  "site_coordinates": [
+    {
+      "site": "Peri-urban",
+      "latitude": 29.302777777777777,
+      "longitude": -98.51833333333333,
+      "easting_m": 546777.21799912,
+      "northing_m": 3241627.78915271,
+      "inside_2010_urbanized_area": false,
+      "distance_to_urban_boundary_km": 1.6202018534582328,
+      "distance_to_urbanized_area_km": 1.6202018534582328
+    },
+    {
+      "site": "Rural",
+      "latitude": 29.25888888888889,
+      "longitude": -98.70805555555556,
+      "easting_m": 528364.2892276959,
+      "northing_m": 3236704.1596874306,
+      "inside_2010_urbanized_area": false,
+      "distance_to_urban_boundary_km": 5.623725413896819,
+      "distance_to_urbanized_area_km": 5.623725413896819
+    }
+  ],
+  "separation_km": 19.059855011329518,
+  "map_extent_utm": [
+    516000,
+    3226000,
+    564000,
+    3272000
+  ],
+  "nlcd_item": {
+    "OBJECTID": 30,
+    "Name": "Annual_NLCD_LndCov_2014_CU_C1V0",
+    "Year": 2014,
+    "Version": "Annual NLCD Collection 1.0: 1985 - 2023",
+    "Category": 1
+  },
+  "nlcd_endpoint": "https://di-nlcd.img.arcgis.com/arcgis/rest/services/USA_NLCD_Annual_LandCover/ImageServer",
+  "nlcd_export_params": [
+    {
+      "f": "image",
+      "bbox": "541260,3236100,552300,3247140",
+      "bboxSR": 32614,
+      "imageSR": 32614,
+      "size": "368,368",
+      "format": "tiff",
+      "pixelType": "U8",
+      "interpolation": "RSP_NearestNeighbor",
+      "mosaicRule": "{\"mosaicMethod\": \"esriMosaicLockRaster\", \"lockRasterIds\": [30]}",
+      "renderingRule": "{\"rasterFunction\": \"None\"}"
+    },
+    {
+      "f": "image",
+      "bbox": "522840,3231180,533880,3242220",
+      "bboxSR": 32614,
+      "imageSR": 32614,
+      "size": "368,368",
+      "format": "tiff",
+      "pixelType": "U8",
+      "interpolation": "RSP_NearestNeighbor",
+      "mosaicRule": "{\"mosaicMethod\": \"esriMosaicLockRaster\", \"lockRasterIds\": [30]}",
+      "renderingRule": "{\"rasterFunction\": \"None\"}"
+    }
+  ]
+}

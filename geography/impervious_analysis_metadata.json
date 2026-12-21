@@ -1,0 +1,36 @@
+{
+  "source": "https://di-nlcd.img.arcgis.com/arcgis/rest/services/USA_NLCD_Annual_LandCover_Fractional_Impervious_Surface/ImageServer",
+  "item": {
+    "OBJECTID": 30,
+    "Name": "Annual_NLCD_FctImp_2014_CU_C1V0",
+    "Year": 2014,
+    "Version": "Annual NLCD Collection 1.0: 1985 - 2023",
+    "Category": 1
+  },
+  "export_parameters": [
+    {
+      "f": "image",
+      "bbox": "541260,3236100,552300,3247140",
+      "bboxSR": 32614,
+      "imageSR": 32614,
+      "size": "368,368",
+      "format": "tiff",
+      "pixelType": "U8",
+      "interpolation": "RSP_NearestNeighbor",
+      "mosaicRule": "{\"mosaicMethod\": \"esriMosaicLockRaster\", \"lockRasterIds\": [30]}",
+      "renderingRule": "{\"rasterFunction\": \"None\"}"
+    },
+    {
+      "f": "image",
+      "bbox": "522840,3231180,533880,3242220",
+      "bboxSR": 32614,
+      "imageSR": 32614,
+      "size": "368,368",
+      "format": "tiff",
+      "pixelType": "U8",
+      "interpolation": "RSP_NearestNeighbor",
+      "mosaicRule": "{\"mosaicMethod\": \"esriMosaicLockRaster\", \"lockRasterIds\": [30]}",
+      "renderingRule": "{\"rasterFunction\": \"None\"}"
+    }
+  ]
+}

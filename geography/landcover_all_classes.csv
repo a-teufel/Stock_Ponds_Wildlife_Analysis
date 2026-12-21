@@ -1,0 +1,97 @@
+site,radius_km,nlcd_class,land_cover,pixel_count,percent
+Peri-urban,1,11,Open water,149,4.273014052193863
+Peri-urban,1,12,Perennial ice/snow,0,0.0
+Peri-urban,1,21,"Developed, open space",45,1.2905075996558646
+Peri-urban,1,22,"Developed, low intensity",130,3.728133065672498
+Peri-urban,1,23,"Developed, medium intensity",149,4.273014052193863
+Peri-urban,1,24,"Developed, high intensity",66,1.8927444794952681
+Peri-urban,1,31,Barren land,0,0.0
+Peri-urban,1,41,Deciduous forest,6,0.1720676799541153
+Peri-urban,1,42,Evergreen forest,0,0.0
+Peri-urban,1,43,Mixed forest,185,5.305420131918555
+Peri-urban,1,52,Shrub/scrub,2563,73.50157728706624
+Peri-urban,1,71,Grassland/herbaceous,0,0.0
+Peri-urban,1,81,Pasture/hay,66,1.8927444794952681
+Peri-urban,1,82,Cultivated crops,93,2.667049039288787
+Peri-urban,1,90,Woody wetlands,35,1.0037281330656724
+Peri-urban,1,95,Emergent herbaceous wetlands,0,0.0
+Peri-urban,3,11,Open water,1662,5.288782816229117
+Peri-urban,3,12,Perennial ice/snow,0,0.0
+Peri-urban,3,21,"Developed, open space",1368,4.353221957040573
+Peri-urban,3,22,"Developed, low intensity",4280,13.619729514717582
+Peri-urban,3,23,"Developed, medium intensity",2057,6.54574383452665
+Peri-urban,3,24,"Developed, high intensity",351,1.1169451073985681
+Peri-urban,3,31,Barren land,2,0.006364359586316627
+Peri-urban,3,41,Deciduous forest,78,0.24821002386634844
+Peri-urban,3,42,Evergreen forest,2,0.006364359586316627
+Peri-urban,3,43,Mixed forest,526,1.6738265712012728
+Peri-urban,3,52,Shrub/scrub,15192,48.343675417661096
+Peri-urban,3,71,Grassland/herbaceous,18,0.057279236276849645
+Peri-urban,3,81,Pasture/hay,4255,13.540175019888624
+Peri-urban,3,82,Cultivated crops,1310,4.168655529037391
+Peri-urban,3,90,Woody wetlands,284,0.903739061256961
+Peri-urban,3,95,Emergent herbaceous wetlands,40,0.12728719172633254
+Peri-urban,5,11,Open water,3473,3.979421133441804
+Peri-urban,5,12,Perennial ice/snow,0,0.0
+Peri-urban,5,21,"Developed, open space",4866,5.575543689987854
+Peri-urban,5,22,"Developed, low intensity",17665,20.24085065426129
+Peri-urban,5,23,"Developed, medium intensity",11056,12.668148589499737
+Peri-urban,5,24,"Developed, high intensity",1924,2.2045511836285723
+Peri-urban,5,31,Barren land,46,0.0527075646813484
+Peri-urban,5,41,Deciduous forest,395,0.4525975662854917
+Peri-urban,5,42,Evergreen forest,15,0.017187249352613607
+Peri-urban,5,43,Mixed forest,1233,1.4127918967848385
+Peri-urban,5,52,Shrub/scrub,28434,32.58014987281435
+Peri-urban,5,71,Grassland/herbaceous,28,0.03208286545821207
+Peri-urban,5,81,Pasture/hay,9099,10.425785457295415
+Peri-urban,5,82,Cultivated crops,5906,6.767192978435731
+Peri-urban,5,90,Woody wetlands,3083,3.5325526502738502
+Peri-urban,5,95,Emergent herbaceous wetlands,51,0.058436647798886264
+Rural,1,11,Open water,37,1.0623026126902095
+Rural,1,12,Perennial ice/snow,0,0.0
+Rural,1,21,"Developed, open space",39,1.119724375538329
+Rural,1,22,"Developed, low intensity",228,6.546080964685616
+Rural,1,23,"Developed, medium intensity",160,4.593741027849555
+Rural,1,24,"Developed, high intensity",9,0.25839793281653745
+Rural,1,31,Barren land,0,0.0
+Rural,1,41,Deciduous forest,45,1.2919896640826873
+Rural,1,42,Evergreen forest,0,0.0
+Rural,1,43,Mixed forest,89,2.555268446741315
+Rural,1,52,Shrub/scrub,1839,52.79931093884582
+Rural,1,71,Grassland/herbaceous,9,0.25839793281653745
+Rural,1,81,Pasture/hay,477,13.695090439276486
+Rural,1,82,Cultivated crops,0,0.0
+Rural,1,90,Woody wetlands,489,14.039621016365203
+Rural,1,95,Emergent herbaceous wetlands,62,1.7800746482917025
+Rural,3,11,Open water,107,0.34048240310570865
+Rural,3,12,Perennial ice/snow,0,0.0
+Rural,3,21,"Developed, open space",1774,5.645007318780627
+Rural,3,22,"Developed, low intensity",2790,8.87799910901801
+Rural,3,23,"Developed, medium intensity",723,2.300642779863807
+Rural,3,24,"Developed, high intensity",35,0.1113727486794374
+Rural,3,31,Barren land,0,0.0
+Rural,3,41,Deciduous forest,246,0.7827913192897601
+Rural,3,42,Evergreen forest,1,0.0031820785336982116
+Rural,3,43,Mixed forest,290,0.9228027747724814
+Rural,3,52,Shrub/scrub,14533,46.24514733023611
+Rural,3,71,Grassland/herbaceous,144,0.4582193088525425
+Rural,3,81,Pasture/hay,8818,28.05956851015083
+Rural,3,82,Cultivated crops,135,0.4295806020492586
+Rural,3,90,Woody wetlands,1763,5.610004454909947
+Rural,3,95,Emergent herbaceous wetlands,67,0.21319926175778017
+Rural,5,11,Open water,219,0.2509568445901038
+Rural,5,12,Perennial ice/snow,0,0.0
+Rural,5,21,"Developed, open space",4664,5.344578644603855
+Rural,5,22,"Developed, low intensity",6183,7.085233653427451
+Rural,5,23,"Developed, medium intensity",1235,1.4152132560218182
+Rural,5,24,"Developed, high intensity",72,0.08250635986523962
+Rural,5,31,Barren land,0,0.0
+Rural,5,41,Deciduous forest,536,0.6142140123301171
+Rural,5,42,Evergreen forest,8,0.009167373318359958
+Rural,5,43,Mixed forest,637,0.7299521004744116
+Rural,5,52,Shrub/scrub,43117,49.40870442096578
+Rural,5,71,Grassland/herbaceous,503,0.5763985973918823
+Rural,5,81,Pasture/hay,24963,28.60564251827745
+Rural,5,82,Cultivated crops,1911,2.1898563014232346
+Rural,5,90,Woody wetlands,3099,3.5512112391996884
+Rural,5,95,Emergent herbaceous wetlands,119,0.13636467811060435

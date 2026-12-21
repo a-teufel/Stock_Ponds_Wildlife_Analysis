@@ -3,26 +3,14 @@
 # Stock-pond wildlife analysis used in the manuscript
 #
 # This is the paper-only version of the original reanalysis script. It creates:
-#   - manuscript Tables 1-3 and the descriptive summaries quoted in the text;
-#   - Figure 4: relative taxonomic composition;
-#   - Figure 5: Bray-Curtis dissimilarity and PCoA;
-#   - Figure 6: species-by-pond clustered heat map;
-#   - Figure 7: bird Hill diversity and ecological-group richness; and
-#   - Figure 8: classified bat-call totals.
-#
-# It intentionally does not run rarefaction, chi-square/Fisher tests,
-# Friedman/Wilcoxon tests, Kruskal-Wallis/Dunn tests, or create exploratory
-# figures that are not reported in the paper.
-#
-# From a terminal:
-#   Rscript Stock_Pond_Manuscript_Analysis.R \
-#     "Periubran-Rural pond wildlife manuscript data.xlsx"
-#
-# Optional second argument: output directory
-#   Rscript Stock_Pond_Manuscript_Analysis.R data.xlsx manuscript_output
-#
-# In RStudio, put this script and the workbook in the same folder and click
-# Source. A normalized CSV with the columns described below is also accepted.
+#   - manuscript Tables 1-4 and the descriptive summaries quoted in the text;
+#   - Figure 2: Bray-Curtis hierarchical clustering and PCoA;
+#   - Figure 3: species-by-pond clustered heat map;
+#   - Figure 4: bird Hill diversity and ecological-group richness; and
+#   - Figure 5: classified bat-call totals.
+# Figure 1 and the landscape metrics are reproduced separately using the
+# historical geographic data and scripts in geography/.
+
 
 required_packages <- c(
   "readr", "readxl", "dplyr", "tidyr", "tibble", "purrr",
@@ -69,7 +57,7 @@ args <- commandArgs(trailingOnly = TRUE)
 input_path <- if (length(args) >= 1L) {
   args[[1L]]
 } else {
-  "Periubran-Rural pond wildlife manuscript data.xlsx"
+  "PeriubranRural pond wildlife manuscript data.xlsx"
 }
 
 if (!file.exists(input_path)) {
@@ -596,7 +584,7 @@ pond_cluster <- stats::hclust(
 )
 
 # ---------------------------------------------------------------------------
-# Bat-call summary used in manuscript Table 3 and Figure 8
+# Bat-call summary used in manuscript Table 3 and Figure 5
 # ---------------------------------------------------------------------------
 
 bat_calls <- tribble(
@@ -612,12 +600,11 @@ bat_calls <- tribble(
   mutate(species_label = paste0(common_name, " (", code, ")"))
 
 # ---------------------------------------------------------------------------
-# Figure 4: relative composition of Table 1 records
+# Table 4: relative composition of Table 1 records
 # ---------------------------------------------------------------------------
 
-# The current manuscript figure displays eight named taxa plus "Other taxa."
-# Keep this at 8 to reproduce that figure. The Methods and caption should also
-# say eight, not seven.
+# The eight most abundant taxa overall are shown separately; the others
+# are pooled. Percentages are calculated within each pond.
 top_n_taxa <- 8L
 
 top_taxon_codes <- observed_taxa |>
@@ -651,93 +638,175 @@ composition_data <- composition_data |>
     pond = factor(pond, levels = pond_levels)
   )
 
-composition_colors <- c(
-  "#0072B2", "#D55E00", "#009E73", "#CC79A7",
-  "#E69F00", "#56B4E9", "#F0E442", "#000000", "grey78"
-)
-names(composition_colors) <- levels(composition_data$taxon)
+# Use the same relative composition as the original figure, but export the
+# percentages in the layout of manuscript Table 4 (one row per taxon).
+composition_table <- composition_data |>
+  arrange(taxon, pond) |>
+  transmute(
+    taxon = sub(" \\([^)]+\\)$", "", as.character(taxon)),
+    pond = as.character(pond),
+    percent = round(100 * proportion, 1)
+  ) |>
+  pivot_wider(names_from = pond, values_from = percent) |>
+  select(taxon, all_of(pond_levels))
 
-figure_4 <- ggplot(
-  composition_data,
-  aes(x = pond, y = proportion, fill = taxon)
-) +
-  geom_col(width = 0.76, color = "white", linewidth = 0.25) +
-  facet_grid(cols = vars(site), scales = "free_x", space = "free_x") +
-  scale_fill_manual(values = composition_colors, name = NULL, drop = FALSE) +
-  scale_x_discrete(labels = pond_labels) +
-  scale_y_continuous(
-    labels = scales::label_percent(accuracy = 1),
-    expand = expansion(mult = c(0, 0.01))
-  ) +
-  labs(x = NULL, y = "Share of Table 1 records") +
-  guides(fill = guide_legend(ncol = 1, byrow = TRUE)) +
-  theme(
-    panel.grid = element_blank(),
-    axis.text.x = element_text(angle = 35, hjust = 1),
-    legend.position = "right",
-    legend.text = element_text(size = 8.5)
-  )
-
-save_figure(figure_4, "figure_4_relative_composition", 10.5, 5.6)
+# Use sentence case for table labels, as in the revised manuscript.
+composition_table <- composition_table |>
+  mutate(taxon = paste0(toupper(substr(taxon, 1, 1)),
+                        tolower(substr(taxon, 2, nchar(taxon)))))
 
 # ---------------------------------------------------------------------------
-# Figure 5: Bray-Curtis dissimilarity matrix and PCoA
+# Figure 2: Bray-Curtis clustering and PCoA
 # ---------------------------------------------------------------------------
 
-bray_plot_data <- as.data.frame(
-  as.table(bray_matrix),
-  responseName = "dissimilarity",
-  stringsAsFactors = FALSE
-) |>
-  as_tibble() |>
-  rename(pond_row = Var1, pond_column = Var2) |>
-  mutate(
-    pond_row = factor(pond_row, levels = rev(pond_levels)),
-    pond_column = factor(pond_column, levels = pond_levels)
-  )
+# ---------------------------------------------------------------------------
+# Panel A: average-linkage clustering of the six ponds
+# ---------------------------------------------------------------------------
 
-bray_heatmap <- ggplot(
-  bray_plot_data,
-  aes(x = pond_column, y = pond_row, fill = dissimilarity)
-) +
-  geom_tile(color = "white", linewidth = 0.55) +
-  geom_text(
-    aes(label = scales::number(dissimilarity, accuracy = 0.01)),
-    size = 3.1,
-    color = ifelse(bray_plot_data$dissimilarity > 0.62, "white", "grey15")
-  ) +
-  scale_fill_gradientn(
-    colors = c("#F7FBFF", "#6BAED6", "#08306B"),
-    limits = c(0, 1),
-    breaks = c(0, 0.5, 1),
-    name = "Bray-Curtis",
-    guide = guide_colorbar(
-      title.position = "top",
-      title.hjust = 0.5,
-      label.position = "bottom",
-      barwidth = grid::unit(4.2, "cm"),
-      barheight = grid::unit(0.30, "cm"),
-      ticks = FALSE
-    )
-  ) +
-  scale_x_discrete(labels = pond_labels) +
-  scale_y_discrete(labels = pond_labels) +
-  coord_equal() +
-  labs(x = NULL, y = NULL) +
-  theme(
-    panel.grid = element_blank(),
-    axis.text.x = element_text(angle = 45, hjust = 1)
-  )
+# Convert the existing hclust object to ggplot segment coordinates.
+# Using the existing pond_cluster keeps the clustering identical to the
+# pond dendrogram in the species-by-pond heat map.
+n_leaves <- length(pond_cluster$order)
+leaf_x <- numeric(n_leaves)
+leaf_x[pond_cluster$order] <- seq_len(n_leaves)
 
-pcoa_limit <- max(abs(c(pcoa_scores$PCoA1, pcoa_scores$PCoA2)), na.rm = TRUE)
-if (!is.finite(pcoa_limit) || pcoa_limit == 0) {
-  pcoa_limit <- 1
+node_x <- numeric(n_leaves - 1L)
+node_y <- numeric(n_leaves - 1L)
+branches <- vector("list", n_leaves - 1L)
+
+get_node <- function(k) {
+  if (k < 0L) {
+    c(x = leaf_x[-k], y = 0)
+  } else {
+    c(x = node_x[k], y = node_y[k])
+  }
 }
-pcoa_limit <- pcoa_limit * 1.20
 
+for (i in seq_len(n_leaves - 1L)) {
+  left <- get_node(pond_cluster$merge[i, 1L])
+  right <- get_node(pond_cluster$merge[i, 2L])
+  h <- pond_cluster$height[i]
+
+  branches[[i]] <- tibble::tibble(
+    x = c(left[["x"]], left[["x"]], right[["x"]]),
+    xend = c(left[["x"]], right[["x"]], right[["x"]]),
+    y = c(left[["y"]], h, right[["y"]]),
+    yend = rep(h, 3L)
+  )
+
+  node_x[i] <- mean(c(left[["x"]], right[["x"]]))
+  node_y[i] <- h
+}
+
+cluster_segments <- dplyr::bind_rows(branches)
+
+cluster_tips <- tibble::tibble(
+  pond = pond_cluster$labels[pond_cluster$order],
+  x = seq_len(n_leaves),
+  y = 0
+) |>
+  dplyr::left_join(pond_metadata, by = "pond")
+
+cluster_plot <- ggplot() +
+  geom_segment(
+    data = cluster_segments,
+    aes(x = x, y = y, xend = xend, yend = yend),
+    color = "grey25",
+    linewidth = 0.65
+  ) +
+  geom_point(
+    data = cluster_tips,
+    aes(x = x, y = y, fill = site),
+    shape = 21,
+    size = 3.4,
+    stroke = 0.6,
+    color = "white"
+  ) +
+  scale_fill_manual(values = site_colors, name = NULL) +
+  scale_x_continuous(
+    breaks = cluster_tips$x,
+    labels = cluster_tips$pond_label,
+    expand = expansion(add = 0.5)
+  ) +
+  scale_y_continuous(
+    breaks = seq(0, 1, by = 0.2),
+    limits = c(0, 1),
+    expand = expansion(add = c(0.035, 0.015))
+  ) +
+  labs(x = NULL, y = "Bray-Curtis dissimilarity") +
+  theme_wildlife() +
+  theme(
+    axis.text.x = element_text(angle = 35, hjust = 1),
+    panel.grid.minor = element_blank(),
+    legend.position = "none"
+  )
+
+# ---------------------------------------------------------------------------
+# Panel B: original PCoA with descriptive property ellipses
+# ---------------------------------------------------------------------------
+
+# Each property has only three ponds. Avoid stat_ellipse(type = "t") or
+# a 95% confidence ellipse: neither would support an inferential comparison
+# here. Instead draw a covariance ellipse that encloses the three actual
+# PCoA scores, with a small visual margin (3%).
+make_property_ellipse <- function(dat) {
+  xy <- as.matrix(dat[, c("PCoA1", "PCoA2")])
+  center <- colMeans(xy)
+  covariance <- stats::cov(xy)
+
+  # Radius based on the largest observed Mahalanobis distance.
+  radius <- 1.03 * sqrt(max(stats::mahalanobis(xy, center, covariance)))
+
+  theta <- seq(0, 2 * pi, length.out = 240L)
+  circle <- cbind(cos(theta), sin(theta))
+
+  # chol(S) gives a row-vector transformation with covariance S.
+  ellipse_xy <- sweep(
+    radius * (circle %*% chol(covariance)),
+    MARGIN = 2L,
+    STATS = center,
+    FUN = "+"
+  )
+
+  tibble::tibble(
+    PCoA1 = ellipse_xy[, 1L],
+    PCoA2 = ellipse_xy[, 2L],
+    site = dat$site[[1L]]
+  )
+}
+
+pcoa_ellipses <- split(pcoa_scores, pcoa_scores$site, drop = TRUE) |>
+  lapply(make_property_ellipse) |>
+  dplyr::bind_rows()
+
+# Give both coordinate axes the same scale and enough room for all ellipses.
+# Center the view on the observed data and use modest padding.
+x_range <- range(c(pcoa_scores$PCoA1, pcoa_ellipses$PCoA1))
+y_range <- range(c(pcoa_scores$PCoA2, pcoa_ellipses$PCoA2))
+half_span <- 0.58 * max(diff(x_range), diff(y_range))
+x_limits <- mean(x_range) + c(-half_span, half_span)
+y_limits <- mean(y_range) + c(-half_span, half_span)
+
+# Original PCoA appearance: same point shape, sizes, colors, ggrepel,
+# axis-label formatting, and cowplot theme. Only the ellipses are new.
 pcoa_plot <- ggplot(pcoa_scores, aes(x = PCoA1, y = PCoA2)) +
   geom_hline(yintercept = 0, color = "grey90", linewidth = 0.5) +
   geom_vline(xintercept = 0, color = "grey90", linewidth = 0.5) +
+  geom_polygon(
+    data = pcoa_ellipses,
+    aes(x = PCoA1, y = PCoA2, group = site, fill = site),
+    inherit.aes = FALSE,
+    alpha = 0.10,
+    color = NA,
+    show.legend = FALSE
+  ) +
+  geom_path(
+    data = pcoa_ellipses,
+    aes(x = PCoA1, y = PCoA2, group = site, color = site),
+    inherit.aes = FALSE,
+    linewidth = 0.7,
+    show.legend = FALSE
+  ) +
   geom_point(
     aes(fill = site),
     shape = 21,
@@ -750,13 +819,16 @@ pcoa_plot <- ggplot(pcoa_scores, aes(x = PCoA1, y = PCoA2)) +
     seed = 20260724,
     min.segment.length = 0,
     size = 3.3,
+    box.padding = 0.35,
+    point.padding = 0.3,
+    max.overlaps = Inf,
     show.legend = FALSE
   ) +
   scale_fill_manual(values = site_colors, name = NULL) +
   scale_color_manual(values = site_colors, guide = "none") +
   coord_equal(
-    xlim = c(-pcoa_limit, pcoa_limit),
-    ylim = c(-pcoa_limit, pcoa_limit),
+    xlim = x_limits,
+    ylim = y_limits,
     expand = FALSE,
     clip = "off"
   ) +
@@ -772,16 +844,12 @@ pcoa_plot <- ggplot(pcoa_scores, aes(x = PCoA1, y = PCoA2)) +
       "%)"
     )
   ) +
+  theme_wildlife() +
   theme(panel.grid.minor = element_blank())
 
-bray_legend <- cowplot::get_legend(
-  bray_heatmap +
-    theme(
-      legend.position = "bottom",
-      legend.direction = "horizontal",
-      legend.justification = "center"
-    )
-)
+# ---------------------------------------------------------------------------
+# Combine panels, using the original figure dimensions and cowplot layout
+# ---------------------------------------------------------------------------
 
 pcoa_legend <- cowplot::get_legend(
   pcoa_plot +
@@ -792,8 +860,8 @@ pcoa_legend <- cowplot::get_legend(
     )
 )
 
-figure_5_panels <- cowplot::plot_grid(
-  bray_heatmap + theme(legend.position = "none", aspect.ratio = 1),
+figure_2_panels <- cowplot::plot_grid(
+  cluster_plot + theme(legend.position = "none", aspect.ratio = 1),
   pcoa_plot + theme(legend.position = "none", aspect.ratio = 1),
   labels = c("A", "B"),
   label_fontface = "bold",
@@ -803,24 +871,17 @@ figure_5_panels <- cowplot::plot_grid(
   axis = "tblr"
 )
 
-figure_5_legends <- cowplot::plot_grid(
-  bray_legend,
+figure_2 <- cowplot::plot_grid(
+  figure_2_panels,
   pcoa_legend,
-  ncol = 2,
-  rel_widths = c(1, 1)
-)
-
-figure_5 <- cowplot::plot_grid(
-  figure_5_panels,
-  figure_5_legends,
   ncol = 1,
   rel_heights = c(1, 0.14)
 )
 
-save_figure(figure_5, "figure_5_bray_curtis_and_pcoa", 11.8, 6.2)
+save_figure(figure_2, "figure_2_cluster_and_pcoa", 11.8, 6.2)
 
 # ---------------------------------------------------------------------------
-# Figure 6: species-by-pond heat map and hierarchical clustering
+# Figure 3: species-by-pond heat map and hierarchical clustering
 # ---------------------------------------------------------------------------
 
 pond_site_annotation <- data.frame(
@@ -876,13 +937,13 @@ species_heatmap <- pheatmap::pheatmap(
   silent = TRUE
 )
 
-figure_6 <- cowplot::ggdraw() +
+figure_3 <- cowplot::ggdraw() +
   cowplot::draw_grob(species_heatmap$gtable)
 
-save_figure(figure_6, "figure_6_species_by_pond_heatmap", 9.0, 10.5)
+save_figure(figure_3, "figure_3_species_by_pond_heatmap", 9.0, 10.5)
 
 # ---------------------------------------------------------------------------
-# Figure 7: bird Hill diversity and ecological-group richness
+# Figure 4: bird Hill diversity and ecological-group richness
 # ---------------------------------------------------------------------------
 
 bird_hill_plot_data <- bird_alpha_by_pond |>
@@ -1015,7 +1076,7 @@ bird_group_panel <- ggplot(
     legend.text = element_text(size = 8.5)
   )
 
-figure_7 <- cowplot::plot_grid(
+figure_4 <- cowplot::plot_grid(
   bird_diversity_panel,
   bird_group_panel,
   labels = c("A", "B"),
@@ -1026,10 +1087,10 @@ figure_7 <- cowplot::plot_grid(
   axis = "tblr"
 )
 
-save_figure(figure_7, "figure_7_bird_diversity_and_groups", 11.8, 6.0)
+save_figure(figure_4, "figure_4_bird_diversity_and_groups", 11.8, 6.0)
 
 # ---------------------------------------------------------------------------
-# Figure 8: classified bat-call totals for the two L ponds
+# Figure 5: classified bat-call totals for the two L ponds
 # ---------------------------------------------------------------------------
 
 bat_order <- bat_calls |>
@@ -1054,7 +1115,7 @@ bat_plot_long <- bat_plot_wide |>
     )
   )
 
-figure_8 <- ggplot() +
+figure_5 <- ggplot() +
   geom_segment(
     data = bat_plot_wide,
     aes(
@@ -1083,7 +1144,7 @@ figure_8 <- ggplot() +
     legend.position = "right"
   )
 
-save_figure(figure_8, "figure_8_bat_calls", 8.8, 5.0)
+save_figure(figure_5, "figure_5_bat_calls", 8.8, 5.0)
 
 # ---------------------------------------------------------------------------
 # Export only manuscript-relevant tables and source data
@@ -1123,30 +1184,29 @@ write_csv(
   file.path(table_dir, "taxon_occurrence_by_site.csv")
 )
 write_csv(
-  composition_data |>
-    mutate(pond = as.character(pond), taxon = as.character(taxon)),
-  file.path(table_dir, "figure_4_relative_composition_source.csv")
+  composition_table,
+  file.path(table_dir, "table_4_relative_composition_percent.csv")
 )
 write_csv(
   as_tibble(bray_matrix, rownames = "pond"),
-  file.path(table_dir, "figure_5_bray_curtis_matrix.csv")
+  file.path(table_dir, "figure_2_bray_curtis_matrix.csv")
 )
 write_csv(bray_pairs, file.path(table_dir, "bray_curtis_pairwise_summary.csv"))
 write_csv(bray_summary, file.path(table_dir, "bray_curtis_results_summary.csv"))
-write_csv(pcoa_scores, file.path(table_dir, "figure_5_pcoa_scores.csv"))
-write_csv(pcoa_summary, file.path(table_dir, "figure_5_pcoa_summary.csv"))
+write_csv(pcoa_scores, file.path(table_dir, "figure_2_pcoa_scores.csv"))
+write_csv(pcoa_summary, file.path(table_dir, "figure_2_pcoa_summary.csv"))
 write_csv(
   counts_long |>
     select(code, common_name, group, pond, pond_label, site, table_records),
-  file.path(table_dir, "figure_6_heatmap_source.csv")
+  file.path(table_dir, "figure_3_heatmap_source.csv")
 )
 write_csv(
   bird_alpha_by_pond,
-  file.path(table_dir, "figure_7_bird_diversity_source.csv")
+  file.path(table_dir, "figure_4_bird_diversity_source.csv")
 )
 write_csv(
   bird_group_richness,
-  file.path(table_dir, "figure_7_bird_group_richness_source.csv")
+  file.path(table_dir, "figure_4_bird_group_richness_source.csv")
 )
 
 shared_taxa <- sum(species_occurrence$occurrence_status == "Both properties")
@@ -1155,58 +1215,6 @@ periurban_only_taxa <- sum(
 )
 rural_only_taxa <- sum(species_occurrence$occurrence_status == "Rural only")
 
-analysis_notes <- c(
-  "STOCK-POND MANUSCRIPT ANALYSIS",
-  "",
-  paste("Input:", input_path),
-  paste("Observed taxa:", nrow(observed_taxa)),
-  paste("Grand total of table records:", sum(community)),
-  paste(
-    "Shared / peri-urban-only / rural-only taxa:",
-    shared_taxa, "/", periurban_only_taxa, "/", rural_only_taxa
-  ),
-  paste(
-    "PCoA axes 1 and 2 (%):",
-    round(pcoa_axis_variance_percent[[1L]], 1),
-    "and",
-    round(pcoa_axis_variance_percent[[2L]], 1)
-  ),
-  "",
-  "INTERPRETIVE LIMITS",
-  paste(
-    "- The input is an aggregate taxon-by-pond matrix, not repeated sampling",
-    "occasions. Results are descriptive."
-  ),
-  paste(
-    "- There is one peri-urban property and one rural property, so the script",
-    "does not run a replicated test of an urbanization or property effect."
-  ),
-  paste(
-    "- Counts are table records or classified bat calls, not necessarily",
-    "independent animal visits or individual bats."
-  ),
-  paste(
-    "- Hill numbers, Bray-Curtis dissimilarity, PCoA, and clustering describe",
-    "the surviving records and do not correct unknown effort or detectability."
-  ),
-  "",
-  "MANUSCRIPT CONSISTENCY NOTE",
-  paste(
-    "- Figure 4 displays eight named taxa plus Other. The Methods and figure",
-    "caption should therefore say eight rather than seven."
-  ),
-  paste(
-    "- This script uses Mexican free-tailed bat consistently with Table 3 and",
-    "the Results text; the current Figure 8 says Brazilian free-tailed bat."
-  )
-)
-
-writeLines(
-  analysis_notes,
-  con = file.path(output_dir, "READ_ME_FIRST.txt")
-)
-
-capture.output(sessionInfo(), file = file.path(output_dir, "R_session_info.txt"))
 
 message("")
 message("Manuscript analysis complete.")
