@@ -934,6 +934,7 @@ species_heatmap <- pheatmap::pheatmap(
   ],
   annotation_colors = list(Site = site_colors),
   annotation_names_col = FALSE,
+  annotation_legend = FALSE,  # Site key drawn below instead (it overlapped the colour bar)
   show_rownames = TRUE,
   show_colnames = TRUE,
   border_color = "white",
@@ -948,8 +949,12 @@ species_heatmap <- pheatmap::pheatmap(
   silent = TRUE
 )
 
-figure_3 <- cowplot::ggdraw() +
-  cowplot::draw_grob(species_heatmap$gtable)
+figure_3 <- cowplot::plot_grid(
+  cowplot::ggdraw() + cowplot::draw_grob(species_heatmap$gtable),
+  pcoa_legend,
+  ncol = 1,
+  rel_heights = c(1, 0.04)
+)
 
 save_figure(figure_3, "figure_3_species_by_pond_heatmap", 9.0, 10.5)
 
@@ -1124,7 +1129,14 @@ bat_plot_long <- bat_plot_wide |>
       levels = c("periurban_l", "rural_l"),
       labels = c("Urban-edge", "Rural")
     )
-  )
+  ) |>
+  group_by(species_label) |>
+  mutate(
+    tied = n_distinct(classified_calls) == 1L,
+    y_pos = as.numeric(species_label) +
+      ifelse(tied, ifelse(site == "Urban-edge", 0.12, -0.12), 0)
+  ) |>
+  ungroup()
 
 figure_5 <- ggplot() +
   geom_segment(
@@ -1132,16 +1144,21 @@ figure_5 <- ggplot() +
     aes(
       x = rural_l,
       xend = periurban_l,
-      y = species_label,
-      yend = species_label
+      y = as.numeric(species_label),
+      yend = as.numeric(species_label)
     ),
     linewidth = 1.2,
     color = "grey80"
   ) +
   geom_point(
     data = bat_plot_long,
-    aes(x = classified_calls, y = species_label, color = site),
+    aes(x = classified_calls, y = y_pos, color = site),
     size = 3.3
+  ) +
+  scale_y_continuous(
+    breaks = seq_along(levels(bat_plot_wide$species_label)),
+    labels = levels(bat_plot_wide$species_label),
+    expand = expansion(add = 0.6)
   ) +
   scale_color_manual(values = site_colors, name = NULL) +
   scale_x_continuous(
