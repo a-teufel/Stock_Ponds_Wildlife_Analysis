@@ -92,9 +92,9 @@ periurban_ponds <- c("PUSP", "PUMP", "PULP")
 rural_ponds <- c("RSP", "RMP", "RLP")
 
 pond_labels <- c(
-  PUSP = "Peri-urban S",
-  PUMP = "Peri-urban M",
-  PULP = "Peri-urban L",
+  PUSP = "Urban-edge S",
+  PUMP = "Urban-edge M",
+  PULP = "Urban-edge L",
   RSP = "Rural S",
   RMP = "Rural M",
   RLP = "Rural L"
@@ -104,8 +104,8 @@ pond_metadata <- tibble(
   pond = pond_levels,
   pond_label = unname(pond_labels[pond_levels]),
   site = factor(
-    c(rep("Peri-urban", 3L), rep("Rural", 3L)),
-    levels = c("Peri-urban", "Rural")
+    c(rep("Urban-edge", 3L), rep("Rural", 3L)),
+    levels = c("Urban-edge", "Rural")
   ),
   pond_size = factor(
     rep(c("Small", "Medium", "Large"), 2L),
@@ -113,7 +113,7 @@ pond_metadata <- tibble(
   )
 )
 
-site_colors <- c("Peri-urban" = "#0072B2", "Rural" = "#D55E00")
+site_colors <- c("Urban-edge" = "#0072B2", "Rural" = "#D55E00")
 
 theme_wildlife <- function(base_size = 11) {
   cowplot::theme_minimal_hgrid(
@@ -146,7 +146,7 @@ save_figure <- function(plot_object, file_stem, width, height) {
     bg = "white",
     limitsize = FALSE
   )
-
+  
   ggsave(
     filename = file.path(figure_dir, paste0(file_stem, ".pdf")),
     plot = plot_object,
@@ -166,13 +166,13 @@ required_columns <- c("code", "common_name", "group", pond_levels, "total")
 
 read_wildlife_table <- function(path, pond_columns) {
   extension <- tolower(tools::file_ext(path))
-
+  
   if (extension %in% c("xlsx", "xls")) {
     workbook_sheets <- readxl::excel_sheets(path)
     summary_sheet_index <- which(
       tolower(trimws(workbook_sheets)) == "summary table"
     )
-
+    
     if (length(summary_sheet_index) == 0L) {
       stop(
         paste0(
@@ -182,7 +182,7 @@ read_wildlife_table <- function(path, pond_columns) {
         call. = FALSE
       )
     }
-
+    
     workbook_table <- readxl::read_excel(
       path,
       sheet = workbook_sheets[[summary_sheet_index[[1L]]]],
@@ -208,17 +208,17 @@ read_wildlife_table <- function(path, pond_columns) {
         code = trimws(code)
       ) |>
       filter(!is.na(code), nzchar(code))
-
+    
     workbook_table$total <- rowSums(
       as.data.frame(workbook_table[pond_columns])
     )
-
+    
     return(
       workbook_table |>
         select(code, common_name, group, all_of(pond_columns), total)
     )
   }
-
+  
   if (extension == "csv") {
     return(
       readr::read_csv(
@@ -229,7 +229,7 @@ read_wildlife_table <- function(path, pond_columns) {
       )
     )
   }
-
+  
   stop(
     paste0(
       "Unsupported input type '.", extension,
@@ -342,7 +342,7 @@ diversity_metrics <- function(x) {
   positive <- as.numeric(x[x > 0])
   total_records <- sum(positive)
   richness <- length(positive)
-
+  
   if (total_records == 0) {
     return(tibble(
       table_records = 0,
@@ -351,11 +351,11 @@ diversity_metrics <- function(x) {
       hill_q2 = 0
     ))
   }
-
+  
   probabilities <- positive / total_records
   shannon_entropy <- -sum(probabilities * log(probabilities))
   simpson_concentration <- sum(probabilities^2)
-
+  
   tibble(
     table_records = total_records,
     hill_q0 = richness,
@@ -377,7 +377,7 @@ alpha_by_pond <- purrr::map_dfr(pond_levels, function(current_pond) {
   )
 
 site_summary <- tibble(
-  site = c("Peri-urban", "Rural"),
+  site = c("Urban-edge", "Rural"),
   table_records = c(
     sum(community[periurban_ponds, , drop = FALSE]),
     sum(community[rural_ponds, , drop = FALSE])
@@ -407,7 +407,7 @@ species_occurrence <- species_occurrence |>
   mutate(
     occurrence_status = case_when(
       periurban_records > 0 & rural_records > 0 ~ "Both properties",
-      periurban_records > 0 ~ "Peri-urban only",
+      periurban_records > 0 ~ "Urban-edge only",
       rural_records > 0 ~ "Rural only",
       TRUE ~ "Unobserved"
     )
@@ -686,14 +686,14 @@ for (i in seq_len(n_leaves - 1L)) {
   left <- get_node(pond_cluster$merge[i, 1L])
   right <- get_node(pond_cluster$merge[i, 2L])
   h <- pond_cluster$height[i]
-
+  
   branches[[i]] <- tibble::tibble(
     x = c(left[["x"]], left[["x"]], right[["x"]]),
     xend = c(left[["x"]], right[["x"]], right[["x"]]),
     y = c(left[["y"]], h, right[["y"]]),
     yend = rep(h, 3L)
   )
-
+  
   node_x[i] <- mean(c(left[["x"]], right[["x"]]))
   node_y[i] <- h
 }
@@ -753,13 +753,13 @@ make_property_ellipse <- function(dat) {
   xy <- as.matrix(dat[, c("PCoA1", "PCoA2")])
   center <- colMeans(xy)
   covariance <- stats::cov(xy)
-
+  
   # Radius based on the largest observed Mahalanobis distance.
   radius <- 1.03 * sqrt(max(stats::mahalanobis(xy, center, covariance)))
-
+  
   theta <- seq(0, 2 * pi, length.out = 240L)
   circle <- cbind(cos(theta), sin(theta))
-
+  
   # chol(S) gives a row-vector transformation with covariance S.
   ellipse_xy <- sweep(
     radius * (circle %*% chol(covariance)),
@@ -767,7 +767,7 @@ make_property_ellipse <- function(dat) {
     STATS = center,
     FUN = "+"
   )
-
+  
   tibble::tibble(
     PCoA1 = ellipse_xy[, 1L],
     PCoA2 = ellipse_xy[, 2L],
@@ -819,8 +819,19 @@ pcoa_plot <- ggplot(pcoa_scores, aes(x = PCoA1, y = PCoA2)) +
     seed = 20260724,
     min.segment.length = 0,
     size = 3.3,
-    box.padding = 0.35,
-    point.padding = 0.3,
+    # Labels pushed clear of the filled points (point size 4.2):
+    # point.padding keeps text away from every point, box.padding and
+    # force spread labels apart; short grey leader lines connect them.
+    box.padding = 0.8,
+    point.padding = unit(4, "mm"),
+    force = 3,
+    force_pull = 0.5,
+    segment.color = "grey60",
+    segment.size = 0.3,
+    # White halo so labels stay readable over the ellipse fill and outline.
+    bg.color = "white",
+    bg.r = 0.2,
+    fontface = "bold",
     max.overlaps = Inf,
     show.legend = FALSE
   ) +
@@ -885,7 +896,7 @@ save_figure(figure_2, "figure_2_cluster_and_pcoa", 11.8, 6.2)
 # ---------------------------------------------------------------------------
 
 pond_site_annotation <- data.frame(
-  Site = factor(pond_metadata$site, levels = c("Peri-urban", "Rural")),
+  Site = factor(pond_metadata$site, levels = c("Urban-edge", "Rural")),
   row.names = pond_metadata$pond
 )
 
@@ -1111,7 +1122,7 @@ bat_plot_long <- bat_plot_wide |>
     site = factor(
       site,
       levels = c("periurban_l", "rural_l"),
-      labels = c("Peri-urban", "Rural")
+      labels = c("Urban-edge", "Rural")
     )
   )
 
@@ -1211,7 +1222,7 @@ write_csv(
 
 shared_taxa <- sum(species_occurrence$occurrence_status == "Both properties")
 periurban_only_taxa <- sum(
-  species_occurrence$occurrence_status == "Peri-urban only"
+  species_occurrence$occurrence_status == "Urban-edge only"
 )
 rural_only_taxa <- sum(species_occurrence$occurrence_status == "Rural only")
 
